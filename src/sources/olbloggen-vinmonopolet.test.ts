@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { load } from "cheerio";
 import {
   parseArticlePage,
   parseListingPage,
@@ -143,4 +144,47 @@ test("parseArticlePage uses release date from title variants without 'på'", () 
   assert.equal(release.title, "Ølnyheter Vinmonopolet 1. april 2026");
   assert.equal(release.publishedAt, "2026-04-01T00:00:00Z");
   assert.equal(release.items[0]?.releaseDate, "2026-04-01");
+});
+
+test("cheerio selector smoke test covers attribute, pseudo, and combinator selectors under css-what@8.1.0", () => {
+  const $ = load(`
+    <main id="feed">
+      <article class="post release-post" data-kind="release" data-year="2026">
+        <h2 class="entry-title">
+          <a href="/vinmonopolet-nyheter/april-2026/" rel="bookmark">April 2026</a>
+        </h2>
+        <div class="summary"><p>Release list</p></div>
+        <table class="items">
+          <tbody>
+            <tr class="header"><td>Artikkel</td><td>Navn</td></tr>
+            <tr data-country="NO"><td>1001</td><td>Alpha IPA</td></tr>
+            <tr data-country="SE" class="archived"><td>1002</td><td>Beta Stout</td></tr>
+            <tr data-country="NO"><td>1003</td><td>Gamma Pils</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="post draft-post" data-kind="note">
+        <h2 class="entry-title"><a href="/notes/other/">Note</a></h2>
+      </article>
+    </main>
+  `);
+
+  // Attribute selectors (=, ^=, *=, ~=)
+  assert.equal($('article[data-kind="release"]').length, 1);
+  assert.equal($('a[href^="/vinmonopolet-nyheter/"]').text().trim(), "April 2026");
+  assert.equal($('article[class*="release"]').attr("data-year"), "2026");
+  assert.equal($('article[class~="release-post"]').length, 1);
+
+  // Pseudo selectors (:has, :not, :nth-child)
+  assert.equal($("article:has(table.items)").length, 1);
+  assert.equal($("tbody tr:not(.header):not(.archived)").length, 2);
+  assert.equal($("tbody tr:nth-child(2) td:nth-child(2)").text(), "Alpha IPA");
+  assert.equal($("tbody tr:nth-child(4) td:nth-child(1)").text(), "1003");
+
+  // Child (>), adjacent (+), general sibling (~), and descendant combinators
+  assert.equal($("#feed > article > h2.entry-title + div.summary > p").text(), "Release list");
+  const siblingIds = $("tbody > tr.header ~ tr[data-country='NO'] > td:nth-child(1)")
+    .map((_, el) => $(el).text())
+    .get();
+  assert.deepEqual(siblingIds, ["1001", "1003"]);
 });

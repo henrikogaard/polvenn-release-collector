@@ -9,7 +9,7 @@ const ReleaseDiffEntrySchema = z.object({
   releaseId: z.string().min(1),
   title: z.string().min(1),
   publishedAt: z.string().min(1),
-  url: z.string().url().nullable(),
+  url: z.url().nullable(),
   itemCount: z.number().int().min(0),
   itemNames: z.array(z.string()),
 });
@@ -33,7 +33,7 @@ const ReleaseRecordSchema = z.object({
   title: z.string().min(1),
   source: z.string().min(1),
   publishedAt: z.string().min(1),
-  url: z.string().url().nullable(),
+  url: z.url().nullable(),
   items: z.array(ReleaseItemSchema),
 });
 
