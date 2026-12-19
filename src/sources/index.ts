@@ -143,7 +143,7 @@ const ReleaseSchema = z.object({
   title: z.string().min(1),
   source: z.string().min(1),
   publishedAt: z.string().min(1),
-  url: z.string().url().nullable().optional(),
+  url: z.url().nullable().optional(),
   items: z.array(ReleaseItemSchema),
 }).transform((release): ReleaseRecord => ({
   id: release.id,
@@ -197,19 +197,19 @@ const FileJsonSourceSchema = BaseSourceSchema.extend({
 
 const HttpJsonSourceSchema = BaseSourceSchema.extend({
   type: z.literal("http_json"),
-  url: z.string().url(),
+  url: z.url(),
 });
 
 const RssFeedSourceSchema = BaseSourceSchema.extend({
   type: z.literal("rss_feed"),
-  url: z.string().url(),
+  url: z.url(),
   maxItems: z.number().int().positive().optional().default(20),
 });
 
 const CsvImportSourceSchema = BaseSourceSchema.extend({
   type: z.literal("csv_import"),
   path: z.string().min(1).optional(),
-  url: z.string().url().optional(),
+  url: z.url().optional(),
   delimiter: z.string().min(1).optional().default(","),
   releaseId: z.string().min(1),
   releaseTitle: z.string().min(1),
@@ -230,7 +230,7 @@ const ManualImportSourceSchema = BaseSourceSchema.extend({
 
 const OlbloggenSourceSchema = BaseSourceSchema.extend({
   type: z.literal("olbloggen_vinmonopolet"),
-  listingUrl: z.string().url(),
+  listingUrl: z.url(),
   maxPages: z.number().int().positive().optional().default(1),
   maxArticles: z.number().int().positive().optional().default(12),
   titlePrefix: z.string().min(1).optional().default("Ølnyheter på Vinmonopolet"),
@@ -248,7 +248,7 @@ export const SourceConfigSchema = z.union([
 const CollectorSettingsSchema = z.object({
   webhook: z.object({
     enabled: z.boolean().optional().default(false),
-    url: z.string().url().nullable().optional(),
+    url: z.url().nullable().optional(),
     format: z.enum(["generic", "slack", "discord"]).optional().default("generic"),
   }).optional(),
 });
