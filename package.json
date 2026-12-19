@@ -47,10 +47,14 @@
   "dependencies": {
     "cheerio": "^1.2.0",
     "sql.js": "^1.11.0",
-    "zod": "^3.24.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "typescript": "^5.7.0"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "undici": "^7.30.1"
   }
 }
