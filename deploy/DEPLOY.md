@@ -56,7 +56,7 @@ You need:
 
 - a Linux VPS with `sudo`
 - DNS for `beer.ogard.cloud` pointing to the server
-- Node.js 18 or newer
+- Node.js 20.19.0 or newer
 - either Caddy or Nginx installed
 
 Quick checks:
@@ -66,7 +66,7 @@ node -v
 npm -v
 ```
 
-If Node is missing, install Node 20 LTS or newer before continuing.
+If Node is missing, install Node 20.19.0+ (LTS) or newer before continuing.
 
 ## 2. Create A Dedicated Service User
 
